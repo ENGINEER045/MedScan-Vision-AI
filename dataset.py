@@ -1,6 +1,7 @@
 """Local image catalog. Groups represent device, physical pack or unassigned images."""
 from pathlib import Path
 from io import BytesIO
+from zipfile import ZipFile
 import hashlib
 import os
 import sqlite3
@@ -63,6 +64,10 @@ def add(label,pack,raw):
 
 
 def records(mode):
+    if mode=='demo' and not DEMO.is_dir():
+        with ZipFile(ROOT/'demo.zip') as archive:
+            return [tuple(key.split('/')[1:3])+(key[5:],) for key in sorted(archive.namelist())
+                    if key.startswith('demo/') and key.endswith('.jpg') and key.count('/')==3]
     if mode in ('demo','real'):
         base=ROOT/mode
         return [(f.parent.parent.name,f.parent.name,f.relative_to(base).as_posix()) for f in sorted(base.glob('*/*/*.jpg'))]
@@ -75,6 +80,9 @@ def picture(mode,key):
         base=ROOT/mode
         if key not in {r[2] for r in records(mode)}:
             raise ValueError("Demo file missing.")
+        if mode=='demo' and not DEMO.is_dir():
+            with ZipFile(ROOT/'demo.zip') as archive:
+                return archive.read('demo/'+key)
         return (base/key).read_bytes()
     with closing(connect()) as con:
         row=con.execute("SELECT picture FROM photos WHERE key=?",(key,)).fetchone()
