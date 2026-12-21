@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedScan Vision · Packaging lab</title><link rel="stylesheet" href="/static/app.css"></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 42 42" width="41" height="41" fill="none" stroke="#62ebc6" stroke-width="2.8" stroke-linecap="round"><path d="M5 14V9Q5 5 9 5H14M28 5H33Q37 5 37 9V14M37 28V33Q37 37 33 37H28M14 37H9Q5 37 5 33V28"/><path d="M21 13V29M13 21H29" stroke-width="6"/></svg>MedScan <b>Vision 2</b></div>
+<nav><button class="active" data-page="scan">Scan</button><button data-page="data">Dataset</button><button data-page="train">Training</button><button data-page="report">Evaluation</button></nav>
+<div class="local"><i></i> Local workspace</div></div></header>
+<main class="wrap">
+<div class="alert"><b>Research prototype</b><span>Identifies visual similarities only. Never use a match to confirm medicine identity, authenticity, dose or safety.</span></div>
+<section id="scan">
+<div class="heading row"><div><div class="overline">01 &nbsp; / &nbsp; Recognition</div><h1>Scan a package</h1></div><label>Recognition model<select class="model" aria-label="Recognition model"></select></label></div>
+<div class="columns">
+<article><div class="row"><h2>Package image</h2><span class="badge" id="source">Dataset preview</span></div>
+<div class="preview" id="stage"><img id="preview" alt="Selected package"><video id="video" autoplay muted playsinline hidden></video><canvas id="overlay"></canvas><div id="laser" hidden></div><span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span></div>
+<div class="actions"><button id="upload">↑ &nbsp; Upload image</button><button id="camera">Use webcam</button><button id="capture" hidden>Capture</button><button id="live" hidden>Live scan</button></div>
+<input type="file" id="photo" hidden accept="image/png,image/jpeg,image/webp">
+<div class="row examples"><div><h3>Dataset previews</h3><small><span id="sampleHint">Training photos</span></small></div><div id="samples"></div></div>
+<p id="scopeHint">The visual model covers ten package designs. Panadol is a text keyword only. Train with your photos to add local packaging.</p><small>For custom training, capture a frame or upload an image, then select “Add to dataset”.</small>
+<button class="link" id="copy">Add to dataset →</button></article>
+<article>
+<div class="row"><h2>Recognition results</h2><span class="badge" id="mode">Real packages</span></div>
+<div id="result" class="verdict" role="status"></div>
+<h3>Top visual matches</h3><div id="scores"></div>
+<small>Model scores are uncalibrated. Unfamiliar packages can receive high scores.</small>
+<hr><div class="row"><h3>Printed text</h3><label class="inline"><input type="checkbox" id="ocr" checked> Use OCR</label></div>
+<div id="printed"></div>
+<div class="row gap"><label for="threshold">Minimum visual score</label><b id="thresholdText">75%</b></div>
+<input id="threshold" class="slider" type="range" min="50" max="100" value="75">
+<button id="run" class="primary full">Analyze package →</button>
+</article></div></section>
+<section id="data" hidden>
+<div class="heading row"><div><div class="overline">02 &nbsp; / &nbsp; Collection</div><h1>Build your dataset</h1></div><select class="dataset" aria-label="Dataset to inspect"></select></div>
+<div class="columns balanced">
+<article><h2>Add to My photos</h2><p>Give each strength and form its own label. Save 5 different photos for each of at least 2 labels. Repeated uploads of the same image are skipped.</p>
+<form id="collection">
+<label>Printed label, strength and form<input id="label" placeholder="Example · Sample A 100 mg tablet" list="labels" maxlength="65" required minlength="2"></label><datalist id="labels"></datalist>
+<label>Physical pack ID · optional<input pattern="[A-Za-z0-9_\-]{1,32}" id="pack" placeholder="box-01"></label>
+<label>JPG, PNG or WebP · 12 MB each<input id="batch" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<div id="pending"></div>
+<button id="store" class="primary full">Save to my dataset</button>
+<video id="burstVideo" autoplay playsinline muted hidden></video>
+<button id="burst" type="button" class="full">Capture 30 photos with webcam</button>
+<small>Enter a label first. Hold one box in view and turn it slowly while capturing.</small></form>
+<p id="saved" role="status"></p><hr>
+<h3>Collection checklist</h3><p>For grouped testing, use 3 or more physical packs per label, 5+ views each. Use the same ID for every view of a single pack. More physical packs make evaluation more informative.</p><p>Fill the frame with one package. Vary angle, background and lighting. Avoid patient names and personal details.</p>
+</article><article>
+<div class="row"><h2>Image library</h2><span class="badge" id="totals"></span></div>
+<div id="ready" class="verdict"></div><div id="library"></div>
+<button class="full" id="toTrain">Open training →</button></article>
+</div></section>
+<section id="train" hidden>
+<div class="heading"><div class="overline">03 &nbsp; / &nbsp; Model development</div><h1>Train a classifier</h1></div>
+<div class="columns balanced"><article><h2>Training settings</h2>
+<label>Dataset<select class="dataset" aria-label="Dataset for training"></select></label>
+<label>Architecture<select id="method"><option value="cnn">Custom CNN · offline</option><option value="mobile">MobileNetV2 · transfer learning</option><option value="both">Compare both models</option></select></label>
+<label>Epochs per model<input type="number" min="2" max="50" id="epochs" value="10"></label>
+<p>MobileNetV2 needs internet on first use for ImageNet weights. The custom CNN trains from scratch. Both use augmented training images and class weights.</p>
+<button class="primary full" id="start">Start training →</button>
+<small>Completed dashboard runs stay available in the model selector.</small>
+</article><article><h2>Run status</h2><div id="runState" class="verdict" role="status">Ready</div>
+<progress hidden id="progress" max="100"></progress><div id="eta"></div><div id="liveChart"></div><div id="trainInfo"></div>
+<h3>How selection works</h3><ol><li>Split using the protocol shown above.</li><li>Train on one group of packs, using small rotations, zoom, brightness and contrast variations.</li><li>Select the best validation macro F1, breaking ties with lower loss.</li><li>Evaluate on held-out photos and verify the mobile export.</li></ol>
+<button class="full" id="viewReport">View evaluation →</button></article></div></section>
+<section id="report" hidden>
+<div class="heading row"><div><div class="overline">04 &nbsp; / &nbsp; Model evaluation</div><h1>Model report</h1></div><label>Report model<select class="model" aria-label="Report model"></select></label></div>
+<div id="reportInfo"></div><div id="metrics"></div>
+<div class="columns balanced"><article><div class="row"><h2>Learning curves</h2><select id="series" aria-label="Metric"><option value="accuracy">Accuracy</option><option value="loss">Loss</option></select></div><div id="curves"></div></article>
+<article><h2>Confusion matrix</h2><p>Rows are actual labels. Columns are predicted labels.</p><div id="matrix" class="scroll"></div></article></div>
+<article class="gap"><h2>Per-class results</h2><div class="scroll" id="classes"></div></article>
+<article class="gap"><h2>Export model</h2><p id="lite"></p><div id="downloads" class="actions"></div></article>
+</section>
+<div role="alert" id="notice" hidden></div>
+<footer>Real photos · <a href="https://doi.org/10.17632/bjy2svvmn8.1">Abdelmaksoud, Gadallah &amp; Asad (2022)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · resized &amp; compressed<br>MedScan Vision &nbsp; / &nbsp; Local machine learning lab &nbsp; · &nbsp; <a href="/docs" target="_blank">FastAPI docs ↗</a></footer></main>
+<script src="/static/app.js"></script></body></html>

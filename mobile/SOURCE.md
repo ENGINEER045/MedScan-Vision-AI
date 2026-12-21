@@ -1,0 +1,4 @@
+# Photo credits for the real package dataset
+Esraa Abdelmaksoud, Ahmed Gadallah and Ahmed Asad (2022). Mobile-Captured Pharmaceutical Medication Packages, Mendeley Data, V1. https://doi.org/10.17632/bjy2svvmn8.1
+Licensed under Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
+Ten product folders selected. EXIF orientation applied, converted to RGB, resized within 640 pixels, metadata stripped, JPEG recompressed, renamed and grouped by camera. The full distribution includes real/manifest.csv. No affiliation or endorsement. Trademarks belong to their owners. The real model learns brand-level packaging appearance only. The same physical packages may appear in multiple splits. Market and authenticity are unverified. The demo and personal datasets are separate.
